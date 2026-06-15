@@ -263,8 +263,8 @@
     html.acc-text-1 { font-size: 112%; }
     html.acc-text-2 { font-size: 126%; }
     html.acc-text-3 { font-size: 142%; }
-    body.acc-contrast { filter: invert(1) hue-rotate(180deg); }
-    body.acc-contrast img, body.acc-contrast video { filter: invert(1) hue-rotate(180deg); }
+    body.acc-contrast #page-wrapper { filter: invert(1) hue-rotate(180deg); }
+    body.acc-contrast #page-wrapper img, body.acc-contrast #page-wrapper video { filter: invert(1) hue-rotate(180deg); }
     body.acc-underline a { text-decoration: underline !important; }
     body.acc-readable, body.acc-readable * {
       font-family: Arial, Helvetica, sans-serif !important;
@@ -297,6 +297,8 @@
   <button class="acc-btn" data-acc="reset"><span>איפוס הגדרות</span><span>↺</span></button>
   <a class="acc-statement" href="accessibility.html">הצהרת נגישות</a>
 </div>
+
+<div id="page-wrapper">
 
 <header id="site-header">
   <div class="header-inner">
@@ -394,6 +396,8 @@
     © 2026 <strong>ФОНД «Хает мерапот» חיות מרפאות</strong>. Все права защищены.
   </div>
 </footer>
+
+</div>
 
 <script>
   /* ── ACCESSIBILITY WIDGET ── */
