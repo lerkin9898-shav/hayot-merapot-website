@@ -189,9 +189,114 @@
     @media (max-width: 520px) {
       .footer-inner { grid-template-columns: 1fr; gap: 1.2rem; }
     }
+
+    /* ════════════════════════════
+       ACCESSIBILITY WIDGET
+    ════════════════════════════ */
+    #acc-toggle {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 1100;
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid #fff;
+      box-shadow: 0 4px 18px rgba(0,0,0,.2);
+      font-size: 1.6rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform .2s;
+    }
+    #acc-toggle:hover { transform: scale(1.08); }
+    #acc-panel {
+      position: fixed;
+      bottom: 84px;
+      left: 20px;
+      z-index: 1100;
+      width: 270px;
+      max-height: 70vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.22);
+      padding: 1rem;
+      direction: rtl;
+      font-family: 'Nunito', sans-serif;
+      display: none;
+    }
+    #acc-panel.open { display: block; }
+    #acc-panel h3 {
+      font-size: 1.05rem;
+      color: #1a2e35;
+      background: var(--blue);
+      margin: -1rem -1rem .8rem;
+      padding: .8rem 1rem;
+      border-radius: 16px 16px 0 0;
+    }
+    #acc-panel button.acc-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%;
+      background: #f3fafd;
+      border: 1px solid #e0eef5;
+      border-radius: 10px;
+      padding: .6rem .8rem;
+      margin-bottom: .5rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      color: #1a2e35;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    #acc-panel button.acc-btn:hover { background: var(--blue); }
+    #acc-panel button.acc-btn.active { background: var(--teal); color: #fff; }
+    #acc-panel a.acc-statement {
+      display: block;
+      text-align: center;
+      margin-top: .6rem;
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--teal-d);
+      text-decoration: underline;
+    }
+    html.acc-text-1 { font-size: 112%; }
+    html.acc-text-2 { font-size: 126%; }
+    html.acc-text-3 { font-size: 142%; }
+    body.acc-contrast { filter: invert(1) hue-rotate(180deg); }
+    body.acc-contrast img, body.acc-contrast video { filter: invert(1) hue-rotate(180deg); }
+    body.acc-underline a { text-decoration: underline !important; }
+    body.acc-readable, body.acc-readable * {
+      font-family: Arial, Helvetica, sans-serif !important;
+      letter-spacing: .02em !important;
+      line-height: 1.8 !important;
+    }
+    body.acc-stop * , body.acc-stop *::before, body.acc-stop *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    @media (max-width: 520px) {
+      #acc-panel { width: calc(100vw - 40px); left: 20px; }
+    }
   </style>
 </head>
 <body>
+
+<!-- ═══════════════════════════
+     ACCESSIBILITY WIDGET
+════════════════════════════ -->
+<button id="acc-toggle" aria-label="תפריט נגישות" title="נגישות">♿</button>
+<div id="acc-panel" role="dialog" aria-label="אפשרויות נגישות">
+  <h3>♿ נגישות</h3>
+  <button class="acc-btn" data-acc="text-inc"><span>הגדלת טקסט</span><span>A+</span></button>
+  <button class="acc-btn" data-acc="text-dec"><span>הקטנת טקסט</span><span>A-</span></button>
+  <button class="acc-btn" data-acc="contrast"><span>ניגודיות גבוהה</span><span>◐</span></button>
+  <button class="acc-btn" data-acc="underline"><span>הדגשת קישורים</span><span>_A_</span></button>
+  <button class="acc-btn" data-acc="readable"><span>גופן קריא</span><span>Aa</span></button>
+  <button class="acc-btn" data-acc="stop"><span>עצירת אנימציות</span><span>⏸</span></button>
+  <button class="acc-btn" data-acc="reset"><span>איפוס הגדרות</span><span>↺</span></button>
+  <a class="acc-statement" href="accessibility.html">הצהרת נגישות</a>
+</div>
 
 <header id="site-header">
   <div class="header-inner">
@@ -291,6 +396,7 @@
         <li><a href="index.html#donate-section">Пожертвовать</a></li>
         <li><a href="privacy.html">Конфиденциальность</a></li>
         <li><a href="terms.html">Условия использования</a></li>
+        <li><a href="accessibility.html">Доступность</a></li>
       </ul>
     </div>
     <div class="footer-col">
@@ -308,5 +414,74 @@
   </div>
 </footer>
 
+<script>
+  /* ── ACCESSIBILITY WIDGET ── */
+  (() => {
+    const toggle = document.getElementById('acc-toggle');
+    const panel  = document.getElementById('acc-panel');
+    const html   = document.documentElement;
+    const body   = document.body;
+    const TEXT_LEVELS = ['acc-text-1', 'acc-text-2', 'acc-text-3'];
+
+    toggle.addEventListener('click', () => panel.classList.toggle('open'));
+    document.addEventListener('click', (e) => {
+      if (!panel.contains(e.target) && e.target !== toggle && panel.classList.contains('open')) {
+        panel.classList.remove('open');
+      }
+    });
+
+    function getTextLevel() {
+      return TEXT_LEVELS.findIndex(c => html.classList.contains(c)) + 1;
+    }
+    function setTextLevel(level) {
+      TEXT_LEVELS.forEach(c => html.classList.remove(c));
+      if (level > 0) html.classList.add(TEXT_LEVELS[level - 1]);
+      localStorage.setItem('acc-text-level', level);
+    }
+    function toggleClass(target, cls, key) {
+      target.classList.toggle(cls);
+      localStorage.setItem(key, target.classList.contains(cls) ? '1' : '0');
+      updateActiveStates();
+    }
+    function updateActiveStates() {
+      document.querySelector('[data-acc="contrast"]').classList.toggle('active', body.classList.contains('acc-contrast'));
+      document.querySelector('[data-acc="underline"]').classList.toggle('active', body.classList.contains('acc-underline'));
+      document.querySelector('[data-acc="readable"]').classList.toggle('active', body.classList.contains('acc-readable'));
+      document.querySelector('[data-acc="stop"]').classList.toggle('active', body.classList.contains('acc-stop'));
+    }
+
+    document.querySelectorAll('.acc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.acc;
+        switch (action) {
+          case 'text-inc':
+            setTextLevel(Math.min(3, getTextLevel() + 1));
+            break;
+          case 'text-dec':
+            setTextLevel(Math.max(0, getTextLevel() - 1));
+            break;
+          case 'contrast':  toggleClass(body, 'acc-contrast', 'acc-contrast'); break;
+          case 'underline': toggleClass(body, 'acc-underline', 'acc-underline'); break;
+          case 'readable':  toggleClass(body, 'acc-readable', 'acc-readable'); break;
+          case 'stop':      toggleClass(body, 'acc-stop', 'acc-stop'); break;
+          case 'reset':
+            setTextLevel(0);
+            ['acc-contrast','acc-underline','acc-readable','acc-stop'].forEach(c => {
+              body.classList.remove(c);
+              localStorage.setItem(c, '0');
+            });
+            updateActiveStates();
+            break;
+        }
+      });
+    });
+
+    setTextLevel(parseInt(localStorage.getItem('acc-text-level') || '0', 10));
+    ['acc-contrast','acc-underline','acc-readable','acc-stop'].forEach(c => {
+      if (localStorage.getItem(c) === '1') body.classList.add(c);
+    });
+    updateActiveStates();
+  })();
+</script>
 </body>
 </html>

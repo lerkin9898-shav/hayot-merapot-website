@@ -6,6 +6,18 @@
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-ExecutionPolicy", "Bypass", "-NonInteractive", "-File", "serve.ps1"],
       "port": 3000
+    },
+    {
+      "name": "naymark",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-ExecutionPolicy", "Bypass", "-NonInteractive", "-File", "..\\naymark\\serve.ps1"],
+      "port": 5500
+    },
+    {
+      "name": "ultra-brand",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-ExecutionPolicy", "Bypass", "-NonInteractive", "-File", "..\\ultra-brand\\serve.ps1"],
+      "port": 8080
     }
   ]
 }
